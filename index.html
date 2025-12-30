@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tic tac toe game only two player</title>
+    <style>
+
+       *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body{
+            background: #908ded;
+        }
+
+        .container{
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .game{
+            display: none;
+        }
+
+        .question h1{
+            font-size: 1.8rem;
+        }
+
+        #gameBoard{
+            height: 25rem;
+            width: 25rem;
+            background: blanchedalmond;
+            border: 4px inset #bfbfbf;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 4px;
+            border-radius: 8px;
+            box-shadow: 0px 90px 500px 0px white;
+        }
+
+        .square{
+            height: 128px;
+            width: 128px;
+            font-size: 4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .horizontale_line{
+            border-bottom: 3px solid black;
+        }
+
+        .verticale_line{
+            border-right: 3px solid black;
+        }
+
+        .winner{
+            background: #b0b1b0;
+            transition: 0.3s ease-in-out;
+        }
+
+        .gameOver{
+            color: #15ff00;
+            text-shadow: 2px 4px 6px mediumblue;
+            font-size: 50px;
+            font-family: cursive;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-wrap: nowrap;
+            display: none;
+        }
+
+        /*question_for_start_game*/
+        .question_for_start_game{
+            padding: 15px;
+            background: papayawhip;
+            box-shadow: 2px 4px 6px 8px #0c0c0c;
+            border-radius: 5px;
+        }
+
+        .display{
+            display: grid;
+            transition: 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .display_none{
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .question div{
+            display: flex;
+            justify-content: center;
+        }
+
+        .icon_playerX, .icon_playerO{
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        #playerX, #playerO{
+            appearance: none;
+          -webkit-appearance: none;
+
+        }
+
+        .btn_back{
+            font-size: 1.2rem;
+            color: darkgray;
+        }
+
+        .icon_back{
+            font-size: 1.2rem;
+        }
+
+       .game .buttonOp{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 6px;
+    gap: 10px;
+    }
+
+        .game .buttonOp button {
+    font-size: 1.2rem;
+    border-radius: 8px;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    color: #5d5d5d;
+    font-weight: bold;
+    min-width: 5rem;
+}
+
+.game .buttonOp button:hover{
+    background: #dbdbdb;
+    box-shadow: inset 0px 0px 6px 1px #a9a9a9;
+    color:white;
+    transition:0.5s ease-in-out;
+}
+
+@media (max-width: 420px) {
+    .app{
+        transform: scale(0.88);
+    }    
+}
+      
+    </style>
+  </head>
+  <body>
+    <div class="container">
+
+        <div class="app">
+
+
+            <div class="question_for_start_game">
+    
+                <div class="question_2 question">
+                    <h1>Would you like to be X or O ?</h1>
+                    <div class="btn_answer choice_number_2" >
+
+                        <!--<div class="choice_2">-->
+
+                            <label for="playerX">
+                                <input type="radio" id="playerX" name="choice_player_2"/>
+                                <span class="icon_playerX">&#10060;</span>
+                            </label>
+
+                            <label for="playerO"> 
+                                <input type="radio" id="playerO" name="choice_player_2"/>
+                                <span class="icon_playerO">&#9899;</span> 
+                            </label>
+
+                        <!--</div>-->
+
+                    </div>
+                    
+                </div>
+                
+            </div>
+
+            <div class="game">
+                
+                <span class="gameOver"></span>
+
+                <div id="gameBoard"></div>
+
+                <div class="buttonOp">
+                    <button class="btn_reset">Reset Part</button>
+                    <button class="btn_continued">Continued</button>
+                </div>
+   
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        //---------------------DOM---------------------
+        //question for start game
+        const question_for_start_game = document.querySelector(".question_for_start_game") 
+        
+        //choose icon X or O
+        const IconX = document.querySelector("#playerX")
+        const IconO = document.querySelector("#playerO")
+
+        const displayGameOver = document.querySelector(".gameOver")
+        const Board = document.querySelector("#gameBoard")
+        const Game = document.querySelector(".game")
+
+//-------------------------variable------------------------
+        var gameBoard = []
+        var playerO = "&#9899;";
+        var playerX = "&#10060;"
+        var currentPlayer;
+        var gameOver = false;
+        var scorePlayerO = 0;
+        var scorePlayerX = 0;
+
+
+        document.addEventListener("change", checkBoxV)
+        function checkBoxV() {
+            if(IconO.checked){
+                //console.log("playerO");
+                currentPlayer = playerO
+                question_for_start_game.classList.add("display_none")
+                Game.classList.add("display")
+                updateStatus(`First player ${currentPlayer}`);
+                clearInterval(updateStatus)
+            }else{
+                //console.log("playerX");
+                currentPlayer = playerX
+                question_for_start_game.classList.add("display_none")
+                Game.classList.add("display")
+                updateStatus(`First player ${currentPlayer}`);
+                clearInterval(updateStatus)
+            }
+
+        }
+
+
+        document.addEventListener("click", function(e){
+            if(e.target && e.target.classList.contains("btn_reset")){
+                scorePlayerO = 0;
+                scorePlayerX = 0;
+                gameBoard = [
+        [" "," "," "],
+        [" "," "," "],
+        [" "," "," "]
+      ]
+                Board.innerHTML = ""
+                gameOver = false;
+                game()
+                updateStatus(`First Player ${currentPlayer}`);
+                clearInterval(updateStatus)
+
+                Board.querySelectorAll(".square").forEach(sq => {
+            sq.textContent = "";
+            sq.classList.remove("winner");
+        })
+
+            }
+            if(e.target && e.target.classList.contains("btn_continued")){
+                alert(`player ❌: ${scorePlayerX}  -  player ⚫: ${scorePlayerO}`)
+                Board.innerHTML = ""
+                gameOver = false;
+                game()
+                updateStatus(`First Player ${currentPlayer}`);
+                clearInterval(updateStatus)
+            }
+        })
+
+
+        window.onload = function () {
+    game()
+}
+
+
+function game() {
+    gameBoard = [
+        [" "," "," "],
+        [" "," "," "],
+        [" "," "," "]
+    ]
+
+    for(let x = 0; x < 3; x++){
+        for(let y = 0; y < 3; y++){
+            let div = document.createElement("div")
+            div.id = x.toString() + "-" + y.toString()
+            div.classList.add("square")
+
+            if(x == 0 || x == 1){
+                div.classList.add("horizontale_line")
+            }
+             if(y == 0 || y == 1){
+                div.classList.add("verticale_line")
+            }
+
+            div.addEventListener("click",Started)
+            Board.appendChild(div)
+        }
+    }
+}
+
+
+
+function Started() {
+   if(gameOver){
+    return;
+   }
+
+   
+   let coords = this.id.split("-")
+   let x = parseInt(coords[0])
+   let y = parseInt(coords[1])
+
+   if(gameBoard[x][y] != " "){
+    return;
+   }
+
+   gameBoard[x][y] = currentPlayer
+   this.innerHTML = currentPlayer
+
+   if(currentPlayer == playerO){
+    currentPlayer = playerX
+   }else{
+    currentPlayer = playerO
+   }
+
+   updateStatus(`Next player ${currentPlayer}`);
+   clearInterval(updateStatus)
+   
+   checkWinnerOrLose()
+
+}
+
+
+function  checkWinnerOrLose() {
+    let div;
+  //horizontale
+  for(let x = 0; x < 3; x++){
+    if(gameBoard[x][0] == gameBoard[x][1] && 
+       gameBoard[x][1] == gameBoard[x][2] && 
+       gameBoard[x][0] != " "){
+        for(let i = 0; i < 3; i++){
+           div = document.getElementById(x.toString() + "-" + i.toString())
+            div.classList.add("winner")
+        }
+        gameOver = true;
+        whoWon(div)
+        updateStatus("Game Over")
+        return;
+    }
+  }
+
+  //verticaly
+  for(let y = 0; y < 3; y++){
+    if(gameBoard[0][y] == gameBoard[1][y] && 
+       gameBoard[1][y] == gameBoard[2][y] && 
+       gameBoard[0][y] != " "){
+        for(let j = 0; j < 3; j++){
+           div = document.getElementById(j.toString() + "-" + y.toString())
+            div.classList.add("winner")
+        }
+        gameOver = true;
+        whoWon(div)
+        updateStatus("Game Over")
+        return;
+    }
+  }
+
+  //diagonaly
+    if(gameBoard[0][0] == gameBoard[1][1] && 
+       gameBoard[1][1] == gameBoard[2][2] && 
+       gameBoard[0][0] != " "){
+        for(let k = 0; k < 3; k++){
+           div = document.getElementById(k.toString() + "-" + k.toString())
+            div.classList.add("winner")
+        }
+        gameOver = true;
+        whoWon(div)
+        updateStatus("Game Over")
+        return;
+    }
+
+    //anti-diagonaly
+    if(gameBoard[0][2] == gameBoard[1][1] && 
+       gameBoard[1][1] == gameBoard[2][0] && 
+       gameBoard[0][2] != " "){
+        
+           div = document.getElementById("0-2")
+           div.classList.add("winner")
+
+            div = document.getElementById("1-1")
+           div.classList.add("winner")
+
+            div = document.getElementById("2-0")
+           div.classList.add("winner")
+
+        gameOver = true;
+        whoWon(div)
+        updateStatus("Game Over")
+        
+        return;
+    }
+    Draw();
+}
+
+        function message(msg) {
+          displayGameOver.innerHTML = msg;
+          displayGameOver.style.display = "block"
+        }
+
+        function updateStatus(msg) {
+            let time = 500;
+            displayGameOver.style.display = "none" 
+           return setTimeout(() => {
+            message(msg)
+           }, time);
+        }
+
+        function whoWon(player){
+            if(player.textContent == "⚫") {
+                scorePlayerO++
+                alert(`Player ${player.textContent} Win!`)
+                
+            } 
+            else{
+                scorePlayerX++ 
+               alert(`Player ${player.textContent} Win!`)
+            }
+        }
+
+        function Draw(){
+            let draw = true;
+            for(let i = 0; i < 3; i++){
+                for(let j = 0; j < 3; j++){
+                    if(gameBoard[i][j] == " "){
+                        draw = false;
+                    }
+                }
+            }
+
+            if(draw){
+        updateStatus("It's a draw!");
+        gameOver = true;
+           }   
+           return;
+       } 
+
+    </script>
+  </body>
+</html>
